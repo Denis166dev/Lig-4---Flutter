@@ -23,7 +23,11 @@ class FirstColumnCpu implements CpuStrategy {
 }
 
 GameController buildController(CpuStrategy cpu) {
-  return GameController(cpu: cpu, cpuDelay: Duration.zero);
+  return GameController(
+    cpu: cpu,
+    cpuDelay: Duration.zero,
+    runCpuInIsolate: false,
+  );
 }
 
 void main() {

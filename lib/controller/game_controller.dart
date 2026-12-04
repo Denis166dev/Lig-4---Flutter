@@ -11,10 +11,14 @@ class GameController extends ChangeNotifier {
   GameController({
     required this._cpu,
     this._cpuDelay = const Duration(milliseconds: 500),
+    this._runCpuInIsolate = true,
   });
 
   final CpuStrategy _cpu;
   final Duration _cpuDelay;
+
+  /// Se verdadeiro, a CPU calcula fora da thread de UI (compute/isolate).
+  final bool _runCpuInIsolate;
 
   Board _board = Board();
   Player _currentPlayer = Player.human;
@@ -62,10 +66,12 @@ class GameController extends ChangeNotifier {
     _isCpuThinking = true;
     notifyListeners();
 
+    // O cálculo começa já; a espera garante o tempo mínimo de "pensando".
+    final choice = _chooseCpuColumn(_board.copy());
     await Future<void>.delayed(_cpuDelay);
+    final cpuCol = await choice;
     if (_disposed || generation != _generation) return;
 
-    final cpuCol = _cpu.chooseColumn(_board.copy());
     final cpuRow = _board.drop(cpuCol, Player.cpu);
     _lastMove = (row: cpuRow, col: cpuCol);
     _isCpuThinking = false;
@@ -88,6 +94,13 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<int> _chooseCpuColumn(Board snapshot) {
+    if (!_runCpuInIsolate) {
+      return Future.value(_cpu.chooseColumn(snapshot));
+    }
+    return compute(_chooseColumnTask, _CpuRequest(_cpu, snapshot));
+  }
+
   /// Avalia a jogada. Se a partida acabou, atualiza o estado, avisa a UI
   /// e chama [onGameOver] uma única vez.
   bool _finishIfOver(int row, int col) {
@@ -107,4 +120,17 @@ class GameController extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+/// Dados enviados ao isolate: só a estratégia e uma cópia do tabuleiro.
+class _CpuRequest {
+  const _CpuRequest(this.cpu, this.board);
+
+  final CpuStrategy cpu;
+  final Board board;
+}
+
+/// Função de nível superior, como o compute() exige.
+int _chooseColumnTask(_CpuRequest request) {
+  return request.cpu.chooseColumn(request.board);
 }
