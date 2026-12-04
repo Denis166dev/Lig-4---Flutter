@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'ai/random_cpu.dart';
+import 'ai/heuristic_ai.dart';
 import 'controller/game_controller.dart';
 
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => GameController(cpu: RandomCpu()),
+      create: (_) => GameController(cpu: HeuristicAI()),
       child: const MyApp(),
     ),
   );
