@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../ai/cpu_strategy.dart';
+import '../ai/cpu_player.dart';
 import '../core/board.dart';
 import '../core/game_state.dart';
 import '../core/player.dart';

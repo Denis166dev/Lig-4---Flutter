@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import '../core/board.dart';
-import 'cpu_strategy.dart';
+import 'cpu_player.dart';
 
 /// CPU provisória: joga numa coluna válida aleatória.
 /// Será substituída pela IA da issue #4.
