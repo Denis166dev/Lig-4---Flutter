@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'ai/heuristic_ai.dart';
+import 'ai/minimax_ai.dart';
 import 'controller/game_controller.dart';
 
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (_) => GameController(cpu: HeuristicAI()),
+      create: (_) => GameController(cpu: MinimaxAi()),
       child: const MyApp(),
     ),
   );
