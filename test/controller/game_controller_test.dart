@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lig4/ai/cpu_strategy.dart';
+import 'package:lig4/ai/cpu_player.dart';
 import 'package:lig4/controller/game_controller.dart';
 import 'package:lig4/core/board.dart';
 import 'package:lig4/core/game_state.dart';
