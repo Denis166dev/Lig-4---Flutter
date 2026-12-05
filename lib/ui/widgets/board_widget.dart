@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../controller/game_controller.dart';
 import '../../core/board.dart';
+import '../../core/game_state.dart';
 import '../colors.dart';
 import 'disc_widget.dart';
 
@@ -79,18 +81,22 @@ class BoardWidget extends StatelessWidget {
               ),
 
               // Camada de cima: uma faixa de toque por coluna.
+              // Defesa extra: durante a vez da CPU o tabuleiro ignora toques
+              // (o controller também checa em canPlay).
               Positioned.fill(
-                child: Row(
-                  children: [
-                    for (var col = 0; col < Board.cols; col++)
-                      Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () =>
-                              context.read<GameController>().playHuman(col),
+                child: AbsorbPointer(
+                  absorbing: controller.isCpuThinking,
+                  child: Row(
+                    children: [
+                      for (var col = 0; col < Board.cols; col++)
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _onColumnTap(context, col),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -98,6 +104,32 @@ class BoardWidget extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// Joga na coluna; se ela estiver cheia (na vez do humano), avisa o usuário.
+  void _onColumnTap(BuildContext context, int col) {
+    final controller = context.read<GameController>();
+
+    if (controller.canPlay(col)) {
+      controller.playHuman(col);
+      return;
+    }
+
+    final columnFull =
+        controller.status == GameStatus.playing &&
+        !controller.isCpuThinking &&
+        !controller.board.canDrop(col);
+    if (!columnFull) return;
+
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Coluna cheia'),
+          duration: Duration(seconds: 1),
+        ),
+      );
   }
 }
 
