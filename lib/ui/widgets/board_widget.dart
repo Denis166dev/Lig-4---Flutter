@@ -43,7 +43,9 @@ class BoardWidget extends StatelessWidget {
                           player: player,
                           diameter: cell * discRatio,
                           fallDistance:
-                              (last != null && last.row == row && last.col == col)
+                              (last != null &&
+                                  last.row == row &&
+                                  last.col == col)
                               ? (row + 1) * cell
                               : 0,
                         ),
