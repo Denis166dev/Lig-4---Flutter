@@ -7,6 +7,7 @@ import '../../core/board.dart';
 import '../../core/game_state.dart';
 import '../colors.dart';
 import 'disc_widget.dart';
+import 'win_highlight.dart';
 
 /// Tabuleiro 7x6 responsivo. Tocar em qualquer altura da coluna joga nela.
 class BoardWidget extends StatelessWidget {
@@ -14,6 +15,9 @@ class BoardWidget extends StatelessWidget {
 
   /// Diâmetro da ficha em relação ao tamanho da célula.
   static const double discRatio = 0.8;
+
+  /// Opacidade das fichas que não fazem parte da linha vencedora.
+  static const double dimmedOpacity = 0.4;
 
   @override
   Widget build(BuildContext context) {
@@ -41,34 +45,38 @@ class BoardWidget extends StatelessWidget {
                       width: cell,
                       height: cell,
                       child: Center(
-                        child: DiscWidget(
-                          player: player,
-                          diameter: cell * discRatio,
-                          fallDistance:
-                              (last != null &&
-                                  last.row == row &&
-                                  last.col == col)
-                              ? (row + 1) * cell
-                              : 0,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 300),
+                          opacity:
+                              winning.isNotEmpty &&
+                                  !winning.contains((row: row, col: col))
+                              ? dimmedOpacity
+                              : 1,
+                          child: DiscWidget(
+                            player: player,
+                            diameter: cell * discRatio,
+                            fallDistance:
+                                (last != null &&
+                                    last.row == row &&
+                                    last.col == col)
+                                ? (row + 1) * cell
+                                : 0,
+                          ),
                         ),
                       ),
                     ),
 
-              // Destaque da linha vencedora.
+              // Destaque pulsante da linha vencedora.
               for (final w in winning)
                 Positioned(
+                  key: ValueKey('win-${w.row}-${w.col}'),
                   left: w.col * cell,
                   top: w.row * cell,
                   width: cell,
                   height: cell,
-                  child: Center(
-                    child: Container(
-                      width: cell * discRatio,
-                      height: cell * discRatio,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
-                      ),
+                  child: IgnorePointer(
+                    child: Center(
+                      child: WinHighlight(diameter: cell * discRatio),
                     ),
                   ),
                 ),
