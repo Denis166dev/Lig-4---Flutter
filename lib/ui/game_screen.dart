@@ -7,6 +7,7 @@ import '../controller/game_controller.dart';
 import '../core/game_state.dart';
 import 'colors.dart';
 import 'widgets/board_widget.dart';
+import 'widgets/scoreboard_widget.dart';
 import 'widgets/turn_indicator.dart';
 
 class GameScreen extends StatefulWidget {
@@ -93,7 +94,7 @@ class _GameScreenState extends State<GameScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Provisório: o placar (#9) entra aqui junto do indicador.
+            const ScoreboardWidget(),
             const Padding(
               padding: EdgeInsets.all(16),
               child: Row(
