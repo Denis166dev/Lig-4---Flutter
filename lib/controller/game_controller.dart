@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../ai/cpu_player.dart';
@@ -5,6 +7,7 @@ import '../core/board.dart';
 import '../core/game_state.dart';
 import '../core/player.dart';
 import '../core/win_checker.dart';
+import '../data/score_repository.dart';
 
 /// Orquestra a partida: vez de cada jogador, jogadas, CPU e fim de jogo.
 class GameController extends ChangeNotifier {
@@ -12,6 +15,7 @@ class GameController extends ChangeNotifier {
     required this._cpu,
     this._cpuDelay = const Duration(milliseconds: 500),
     this._runCpuInIsolate = true,
+    this._scoreRepository,
   });
 
   final CpuStrategy _cpu;
@@ -19,6 +23,11 @@ class GameController extends ChangeNotifier {
 
   /// Se verdadeiro, a CPU calcula fora da thread de UI (compute/isolate).
   final bool _runCpuInIsolate;
+
+  /// Quando nulo, o placar vale só enquanto o app está aberto.
+  final ScoreRepository? _scoreRepository;
+
+  late Score _score = _scoreRepository?.load() ?? const Score();
 
   Board _board = Board();
   Player _currentPlayer = Player.human;
@@ -45,6 +54,9 @@ class GameController extends ChangeNotifier {
 
   /// Última jogada, usada na animação de queda.
   Cell? get lastMove => _lastMove;
+
+  /// Placar acumulado (persistido quando há repositório).
+  Score get score => _score;
 
   /// Vez do humano, jogo rodando, CPU parada e coluna livre.
   bool canPlay(int col) {
@@ -83,6 +95,7 @@ class GameController extends ChangeNotifier {
 
   /// Limpa o tabuleiro e devolve a vez ao humano.
   /// Se a CPU estiver pensando, a jogada dela é descartada.
+  /// O placar não é alterado.
   void newGame() {
     _generation++;
     _board = Board();
@@ -94,6 +107,13 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Volta o placar para 0 × 0 (e 0 empates), inclusive no armazenamento.
+  Future<void> resetScore() async {
+    _score = const Score();
+    notifyListeners();
+    await _scoreRepository?.reset();
+  }
+
   Future<int> _chooseCpuColumn(Board snapshot) {
     if (!_runCpuInIsolate) {
       return Future.value(_cpu.chooseColumn(snapshot));
@@ -101,8 +121,8 @@ class GameController extends ChangeNotifier {
     return compute(_chooseColumnTask, _CpuRequest(_cpu, snapshot));
   }
 
-  /// Avalia a jogada. Se a partida acabou, atualiza o estado, avisa a UI
-  /// e chama [onGameOver] uma única vez.
+  /// Avalia a jogada. Se a partida acabou, atualiza o estado e o placar,
+  /// avisa a UI e chama [onGameOver] uma única vez.
   bool _finishIfOver(int row, int col) {
     final result = WinChecker.evaluate(_board, row, col);
     if (result == GameStatus.playing) return false;
@@ -110,9 +130,20 @@ class GameController extends ChangeNotifier {
     _status = result;
     _winningCells = WinChecker.winningLine(_board, row, col) ?? const [];
     _isCpuThinking = false;
+    _registerResult(result);
     notifyListeners();
     onGameOver?.call(result);
     return true;
+  }
+
+  /// Soma o resultado ao placar e salva sem travar a UI.
+  void _registerResult(GameStatus result) {
+    _score = _score.registerResult(result);
+    unawaited(
+      _scoreRepository
+          ?.save(_score)
+          .catchError((Object e) => debugPrint('Falha ao salvar placar: $e')),
+    );
   }
 
   @override
