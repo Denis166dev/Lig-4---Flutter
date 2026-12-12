@@ -28,6 +28,10 @@ resultado num comentário da issue #10 (modelo no fim deste arquivo).
 | 8 | Fechar o app por completo e reabrir | Placar igual ao de antes de fechar | |
 | 9 | Tocar em "Nova partida" (no diálogo ou no botão fixo) | Tabuleiro vazio, humano (vermelho) começa | |
 | 10 | Tocar em "Zerar placar" e confirmar | Pede confirmação; ao confirmar, volta a 0 × 0 e 0 empates | |
+| 11 | Procurar o app no launcher do Android | Aparece como "Lig 4", com o ícone do tabuleiro; ao abrir, splash amarelo (azul-marinho no modo escuro) | |
+| 12 | Trocar o sistema entre modo claro e escuro | Fundo e textos mudam e continuam legíveis; o tabuleiro mantém o contorno | |
+| 13 | Girar o celular | A tela continua em retrato | |
+| 14 | Ativar o TalkBack e passar o dedo pelo tabuleiro | Lê "Coluna N, X espaços livres" em cada coluna; tocar duas vezes joga nela | |
 
 > Dica para os passos 5 a 7: a CPU usa minimax e é difícil de vencer. Se
 > precisar, monte as jogadas com calma (por exemplo, criando duas ameaças ao
