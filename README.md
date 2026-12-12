@@ -56,6 +56,8 @@ Outros comandos úteis:
 
 ```bash
 flutter test                  # roda os testes
+flutter test --coverage       # testes + cobertura em coverage/lcov.info
+tool/check_coverage.sh        # confere a meta de cobertura de lib/core (≥ 90%)
 flutter analyze               # análise estática
 dart format .                 # formata o código
 flutter build apk --release   # gera o APK de release
@@ -90,9 +92,12 @@ lib/
         ├── scoreboard_widget.dart
         └── turn_indicator.dart
 test/
-├── core/      # board_test, win_checker_test
-├── ai/        # testes da IA
-└── widget/    # testes de widget
+├── core/        # board_test, win_checker_test
+├── ai/          # testes da IA
+├── controller/  # testes do GameController
+├── data/        # testes do ScoreRepository
+├── ui/          # testes de widget (inclui o fluxo completo em game_flow_test)
+└── roteiro_teste_manual.md
 ```
 
 ### Fluxo de uma jogada
@@ -140,7 +145,7 @@ O trabalho é dividido em issues, acompanhadas no [board do projeto](https://git
 
 - A branch `main` é protegida. Cada issue é feita numa branch própria, como `feat/1-tabuleiro`, e entra por Pull Request com `Closes #n` na descrição.
 - Commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
-- A CI (formatação, `flutter analyze` e `flutter test`) precisa estar verde antes do merge.
+- A CI (formatação, `flutter analyze`, `flutter test` e cobertura de `lib/core` ≥ 90%) precisa estar verde antes do merge.
 
 ### Definição de Pronto
 
@@ -150,6 +155,8 @@ O trabalho é dividido em issues, acompanhadas no [board do projeto](https://git
 - Critérios de aceite da issue conferidos
 
 ## Roteiro de teste manual
+
+O passo a passo completo, com a tabela para marcar e o modelo de comentário para registrar o resultado, está em [test/roteiro_teste_manual.md](test/roteiro_teste_manual.md). Resumo:
 
 1. Abrir o app: placar 0 × 0 e vez do vermelho (humano).
 2. Tocar uma coluna: a ficha vermelha cai na linha mais baixa livre.

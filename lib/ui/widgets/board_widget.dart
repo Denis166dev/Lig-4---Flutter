@@ -146,15 +146,18 @@ class _BoardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cell = size.width / Board.cols;
 
+    // Moldura + furos num único path com preenchimento par-ímpar: cada furo
+    // fica dentro da moldura, então é recortado. Evita Path.combine, que não
+    // recorta os furos no renderizador web.
     final frame = Path()
+      ..fillType = PathFillType.evenOdd
       ..addRRect(
         RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)),
       );
 
-    final holes = Path();
     for (var row = 0; row < Board.rows; row++) {
       for (var col = 0; col < Board.cols; col++) {
-        holes.addOval(
+        frame.addOval(
           Rect.fromCircle(
             center: Offset((col + 0.5) * cell, (row + 0.5) * cell),
             radius: cell * BoardWidget.discRatio / 2,
@@ -163,10 +166,7 @@ class _BoardPainter extends CustomPainter {
       }
     }
 
-    canvas.drawPath(
-      Path.combine(PathOperation.difference, frame, holes),
-      Paint()..color = AppColors.board,
-    );
+    canvas.drawPath(frame, Paint()..color = AppColors.board);
   }
 
   @override
