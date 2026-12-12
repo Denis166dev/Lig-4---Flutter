@@ -25,5 +25,16 @@ jobs:
       - name: Analisar código
         run: flutter analyze
 
-      - name: Rodar testes
-        run: flutter test
+      - name: Rodar testes com cobertura
+        run: flutter test --coverage
+
+      - name: Conferir cobertura de lib/core (meta ≥ 90%)
+        run: bash tool/check_coverage.sh lib/core 90 coverage/lcov.info
+
+      - name: Publicar cobertura como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: warn
