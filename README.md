@@ -17,10 +17,6 @@ App mobile do jogo **Lig 4** (Connect Four) feito em **Flutter**, em que um joga
 
 Os prints são gerados a partir do app real com `flutter test --update-goldens tool/screenshots_test.dart`.
 
-## Vídeo
-
-Demonstração (1–2 min) com vitória, derrota, empate e o placar continuando salvo depois de reabrir o app: _link a adicionar_.
-
 ## Regras do Lig 4
 
 O Lig 4 é jogado por duas pessoas que soltam fichas, uma de cada vez, nas colunas de um tabuleiro na vertical. A ficha sempre cai até a posição livre mais baixa da coluna. Ganha quem primeiro formar uma linha de 4 fichas da sua cor; se o tabuleiro encher antes disso, é empate.
@@ -196,7 +192,7 @@ O trabalho é dividido em issues, acompanhadas no [board do projeto](https://git
 | **M1 – Fundação** | — (feita direto na `main`) | Projeto criado e CI rodando ✅ |
 | **M2 – Lógica e IA** | #1 a #5 | Jogo completo, testado sem interface |
 | **M3 – Interface** | #6 a #9 | App jogável no emulador |
-| **M4 – Entrega** | #10 a #12 | APK, README, vídeo e prints |
+| **M4 – Entrega** | #10 a #12 | APK, README e prints |
 
 ### Labels
 
