@@ -43,6 +43,18 @@ class Board {
     return row;
   }
 
+  /// Quantas casas vazias restam na coluna (0 = cheia).
+  int freeCellsIn(int col) {
+    if (col < 0 || col >= cols) {
+      throw RangeError('Coluna $col fora do tabuleiro');
+    }
+    var free = 0;
+    while (free < rows && _cells[free][col] == null) {
+      free++;
+    }
+    return free;
+  }
+
   /// Colunas que ainda aceitam ficha.
   List<int> validColumns() => [
     for (var col = 0; col < cols; col++)
