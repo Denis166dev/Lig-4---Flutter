@@ -85,10 +85,12 @@ lib/
 ├── data/
 │   └── score_repository.dart  # placar salvo com shared_preferences
 └── ui/
+    ├── colors.dart            # paleta (contrastes conferidos no nível AA)
+    ├── theme.dart             # temas claro/escuro (ColorScheme.fromSeed)
     ├── game_screen.dart
     └── widgets/
         ├── board_widget.dart
-        ├── disc_widget.dart       # ficha + animação de queda
+        ├── disc_widget.dart       # ficha (cor + símbolo) + animação de queda
         ├── scoreboard_widget.dart
         └── turn_indicator.dart
 test/
@@ -119,6 +121,15 @@ test/
 - Conta as **vitórias do humano**, as **vitórias da CPU** e os **empates**.
 - Fica salvo entre execuções do app (`shared_preferences`).
 - **Nova partida** reinicia o tabuleiro e mantém o placar; **Zerar placar** pede confirmação antes de apagar.
+
+### Visual e acessibilidade
+
+- **Tema** a partir da cor do tabuleiro (`ColorScheme.fromSeed`), com **modo claro e escuro** seguindo o sistema.
+- Aparece como **"Lig 4"** no launcher, com **ícone** e **splash** próprios. As imagens ficam em `assets/icon/`; para regerar: `dart run flutter_launcher_icons` e `dart run flutter_native_splash:create`.
+- A tela fica travada **em retrato**.
+- **Leitor de tela (TalkBack/VoiceOver):** cada coluna é um botão com rótulo, por exemplo *"Coluna 4, 2 espaços livres"*.
+- **Daltonismo:** além da cor, as fichas têm um símbolo (pessoa = você, robô = CPU).
+- **Contraste (WCAG AA):** a borda das fichas tem ≥ 3:1 com o tabuleiro e os textos têm ≥ 4,5:1 com o fundo nos dois modos; os testes de widget conferem com `textContrastGuideline` e as diretrizes de alvo de toque.
 
 ## Organização do trabalho
 

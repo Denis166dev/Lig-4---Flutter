@@ -1,11 +1,11 @@
 {
-    "name": "lig4",
-    "short_name": "lig4",
+    "name": "Lig 4",
+    "short_name": "Lig 4",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#14213D",
+    "theme_color": "#14213D",
+    "description": "Lig 4: você (vermelho) contra a CPU (azul).",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

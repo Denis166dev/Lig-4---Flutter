@@ -80,5 +80,26 @@ void main() {
       expect(copia.moveCount, 3);
       expect(copia.cellAt(4, 2), Player.cpu);
     });
+
+    test('freeCellsIn conta as casas vazias da coluna', () {
+      final board = Board();
+      expect(board.freeCellsIn(2), Board.rows);
+
+      board.drop(2, Player.human);
+      board.drop(2, Player.cpu);
+      expect(board.freeCellsIn(2), Board.rows - 2);
+      expect(board.freeCellsIn(3), Board.rows);
+
+      for (var i = 0; i < Board.rows - 2; i++) {
+        board.drop(2, Player.human);
+      }
+      expect(board.freeCellsIn(2), 0);
+    });
+
+    test('freeCellsIn rejeita coluna fora do tabuleiro', () {
+      final board = Board();
+      expect(() => board.freeCellsIn(-1), throwsRangeError);
+      expect(() => board.freeCellsIn(Board.cols), throwsRangeError);
+    });
   });
 }

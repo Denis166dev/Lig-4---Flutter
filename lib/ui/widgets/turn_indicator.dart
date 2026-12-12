@@ -5,6 +5,8 @@ import '../../controller/game_controller.dart';
 import '../../core/game_state.dart';
 import '../../core/player.dart';
 import '../colors.dart';
+import '../theme.dart';
+import 'disc_widget.dart';
 
 /// Mostra de quem é a vez (ou o resultado, quando a partida termina).
 class TurnIndicator extends StatelessWidget {
@@ -13,6 +15,7 @@ class TurnIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<GameController>();
+    final colors = GameColors.of(context);
 
     final (Player? player, String text) = switch (controller.status) {
       GameStatus.humanWon => (Player.human, 'Você venceu!'),
@@ -32,18 +35,14 @@ class TurnIndicator extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (player != null) ...[
-          Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.forPlayer(player),
-              border: Border.all(color: Colors.white, width: 2),
-            ),
+          PlayerToken(
+            player: player,
+            diameter: 26,
+            outline: colors.onBackground,
           ),
           const SizedBox(width: 10),
         ],
-        Text(text, style: const TextStyle(color: Colors.white, fontSize: 18)),
+        Text(text, style: TextStyle(color: colors.onBackground, fontSize: 18)),
         if (showSpinner) ...[
           const SizedBox(width: 10),
           const SizedBox(
