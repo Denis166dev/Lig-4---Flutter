@@ -1,0 +1,80 @@
+name: Release
+
+# - Tag v* (ex.: v1.0.0): gera o APK e publica uma GitHub Release com ele.
+# - PR que mexe no build: só gera o APK, para conferir que compila.
+# - Manual (Actions → Release → Run workflow): gera o APK como artefato.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - android/**
+      - ios/**
+      - pubspec.yaml
+      - pubspec.lock
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: APK Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Gerar APK de release
+        run: flutter build apk --release
+
+      - name: Renomear o APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk lig4-${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}.apk
+
+      - name: Publicar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: lig4-*.apk
+          if-no-files-found: error
+
+      - name: Criar a GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" lig4-${{ github.ref_name }}.apk \
+            --title "Lig 4 ${{ github.ref_name }}" \
+            --generate-notes
+
+  ios:
+    name: Build iOS (sem assinatura)
+    # Só confere que compila: sem conta de desenvolvedor não há .ipa instalável.
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Gerar build iOS
+        run: flutter build ios --release --no-codesign

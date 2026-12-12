@@ -3,10 +3,27 @@
 [![CI](https://github.com/Denis166dev/Lig-4---Flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/Denis166dev/Lig-4---Flutter/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart)
+[![Release](https://img.shields.io/github/v/release/Denis166dev/Lig-4---Flutter?label=APK)](https://github.com/Denis166dev/Lig-4---Flutter/releases/latest)
 
 App mobile do jogo **Lig 4** (Connect Four) feito em **Flutter**, em que um jogador humano enfrenta a CPU.
 
-> 🚧 **Em desenvolvimento.** O andamento está no [board do projeto](https://github.com/users/Denis166dev/projects/2) e nas [issues](https://github.com/Denis166dev/Lig-4---Flutter/issues).
+**📦 Baixe o APK na [última Release](https://github.com/Denis166dev/Lig-4---Flutter/releases/latest).**
+
+## Telas
+
+| Partida | Vitória | Derrota | Empate | Placar |
+|:-:|:-:|:-:|:-:|:-:|
+| ![Partida em andamento](screenshots/01_partida.png) | ![Você venceu](screenshots/02_vitoria.png) | ![A CPU venceu](screenshots/03_derrota.png) | ![Empate](screenshots/04_empate.png) | ![Placar](screenshots/05_placar.png) |
+
+Os prints são gerados a partir do app real com `flutter test --update-goldens tool/screenshots_test.dart`.
+
+## Vídeo
+
+Demonstração (1–2 min) com vitória, derrota, empate e o placar continuando salvo depois de reabrir o app: _link a adicionar_.
+
+## Regras do Lig 4
+
+O Lig 4 é jogado por duas pessoas que soltam fichas, uma de cada vez, nas colunas de um tabuleiro na vertical. A ficha sempre cai até a posição livre mais baixa da coluna. Ganha quem primeiro formar uma linha de 4 fichas da sua cor; se o tabuleiro encher antes disso, é empate.
 
 ## Como jogar
 
@@ -41,6 +58,20 @@ App mobile do jogo **Lig 4** (Connect Four) feito em **Flutter**, em que um joga
 - **flutter_test** para testes de unidade e de widget
 - **flutter_lints**, `dart format` e **GitHub Actions** para qualidade de código
 
+## Instalar o APK (Android)
+
+1. No celular, abra a [última Release](https://github.com/Denis166dev/Lig-4---Flutter/releases/latest) e baixe o arquivo `lig4-vX.Y.Z.apk`.
+2. Abra o arquivo baixado. Na primeira vez, o Android pede para **permitir a instalação de apps desta fonte** (o navegador ou o gerenciador de arquivos): permita e volte.
+3. Toque em **Instalar** e depois em **Abrir**.
+
+Também dá para instalar pelo computador, com o celular ligado por USB e a depuração USB ativada:
+
+```bash
+adb install lig4-vX.Y.Z.apk
+```
+
+> O APK é assinado com a chave de depuração do Flutter, o que basta para instalar fora da Play Store. Requer Android 7.0 (API 24) ou mais novo.
+
 ## Como rodar
 
 Pré-requisitos: [Flutter SDK](https://docs.flutter.dev/get-started/install) e um emulador Android/iOS ou um celular com depuração USB ativada.
@@ -60,8 +91,21 @@ flutter test --coverage       # testes + cobertura em coverage/lcov.info
 tool/check_coverage.sh        # confere a meta de cobertura de lib/core (≥ 90%)
 flutter analyze               # análise estática
 dart format .                 # formata o código
-flutter build apk --release   # gera o APK de release
+flutter build apk --release   # gera o APK de release (precisa do Android SDK)
 ```
+
+### Gerar uma Release
+
+O workflow [`release.yml`](.github/workflows/release.yml) gera o APK na CI. Para publicar uma versão nova:
+
+1. Atualize `version` no `pubspec.yaml` (ex.: `1.0.0+1` → `1.1.0+2`) e faça o merge na `main`.
+2. Crie e envie a tag a partir da `main`:
+   ```bash
+   git checkout main && git pull
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+3. A CI compila o APK e cria a [Release](https://github.com/Denis166dev/Lig-4---Flutter/releases) com o arquivo `lig4-v1.1.0.apk` anexado. O mesmo workflow também confere que o app compila para iOS (`flutter build ios --no-codesign`).
 
 ## Arquitetura
 
@@ -92,7 +136,8 @@ lib/
         ├── board_widget.dart
         ├── disc_widget.dart       # ficha (cor + símbolo) + animação de queda
         ├── scoreboard_widget.dart
-        └── turn_indicator.dart
+        ├── turn_indicator.dart
+        └── win_highlight.dart     # brilho nas 4 fichas vencedoras
 test/
 ├── core/        # board_test, win_checker_test
 ├── ai/          # testes da IA
@@ -100,6 +145,9 @@ test/
 ├── data/        # testes do ScoreRepository
 ├── ui/          # testes de widget (inclui o fluxo completo em game_flow_test)
 └── roteiro_teste_manual.md
+tool/
+├── check_coverage.sh        # meta de cobertura usada na CI
+└── screenshots_test.dart    # gera os prints de screenshots/
 ```
 
 ### Fluxo de uma jogada
@@ -114,7 +162,7 @@ test/
 
 - **Nível 1 — heurístico:** joga para vencer se puder; senão bloqueia a vitória imediata do humano; senão prefere as colunas centrais (ordem 3, 2, 4, 1, 5, 0, 6).
 - **Nível 2 — minimax com poda alfa-beta:** profundidade de 5 a 6 jogadas, com avaliação por janelas de 4 casas (3 fichas + 1 vazia = +5, 2 fichas + 2 vazias = +2, bônus para a coluna central e penalidade para as ameaças do humano). Roda em um isolate (`compute()`) para não travar a interface.
-- (Opcional) seletor de dificuldade **Fácil / Difícil**.
+O app usa o **minimax (profundidade 5)**. As duas estratégias implementam a mesma interface `CpuStrategy`, então trocar de nível é só mudar a classe passada ao `GameController` em `main.dart`.
 
 ### Placar
 
@@ -130,6 +178,14 @@ test/
 - **Leitor de tela (TalkBack/VoiceOver):** cada coluna é um botão com rótulo, por exemplo *"Coluna 4, 2 espaços livres"*.
 - **Daltonismo:** além da cor, as fichas têm um símbolo (pessoa = você, robô = CPU).
 - **Contraste (WCAG AA):** a borda das fichas tem ≥ 3:1 com o tabuleiro e os textos têm ≥ 4,5:1 com o fundo nos dois modos; os testes de widget conferem com `textContrastGuideline` e as diretrizes de alvo de toque.
+
+## Integrantes
+
+| Nome | GitHub |
+|------|--------|
+| Denis Willian | [@Denis166dev](https://github.com/Denis166dev) |
+| Denilson Rodrigues | [@Denilsonrsl](https://github.com/Denilsonrsl) |
+| Pedro Henrik | [@PedroSlv7](https://github.com/PedroSlv7) |
 
 ## Organização do trabalho
 
