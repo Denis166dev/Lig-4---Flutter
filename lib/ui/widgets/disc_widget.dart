@@ -22,14 +22,7 @@ class DiscWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final disc = Container(
-      width: diameter,
-      height: diameter,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppColors.forPlayer(player),
-      ),
-    );
+    final disc = PlayerToken(player: player, diameter: diameter);
 
     if (fallDistance <= 0) return disc;
 
@@ -41,6 +34,57 @@ class DiscWidget extends StatelessWidget {
       builder: (context, dy, child) {
         return Transform.translate(offset: Offset(0, dy), child: child);
       },
+    );
+  }
+}
+
+/// Aparência da ficha: cor do jogador, borda mais escura (contraste com o
+/// tabuleiro) e um símbolo sutil — pessoa para você, robô para a CPU — para
+/// que as fichas não se distingam só pela cor.
+class PlayerToken extends StatelessWidget {
+  const PlayerToken({
+    super.key,
+    required this.player,
+    required this.diameter,
+    this.outline,
+  });
+
+  final Player player;
+  final double diameter;
+
+  /// Contorno extra por fora da borda (ex.: para destacar do fundo da tela).
+  final Color? outline;
+
+  static IconData symbolFor(Player player) {
+    return switch (player) {
+      Player.human => Icons.person,
+      Player.cpu => Icons.smart_toy,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rimWidth = (diameter * 0.08).clamp(1.5, 6.0);
+
+    return ExcludeSemantics(
+      child: Container(
+        width: diameter,
+        height: diameter,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.forPlayer(player),
+          border: Border.all(
+            color: outline ?? AppColors.rimForPlayer(player),
+            width: outline == null ? rimWidth : 2,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          symbolFor(player),
+          size: diameter * 0.5,
+          color: Colors.black.withValues(alpha: 0.4),
+        ),
+      ),
     );
   }
 }

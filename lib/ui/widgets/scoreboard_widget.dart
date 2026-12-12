@@ -2,22 +2,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../controller/game_controller.dart';
-import '../colors.dart';
+import '../../core/player.dart';
+import '../theme.dart';
+import 'disc_widget.dart';
 
 /// Placar fixo no topo: Você (vermelho) X × Y CPU (azul), empates e zerar.
 class ScoreboardWidget extends StatelessWidget {
   const ScoreboardWidget({super.key});
 
-  static const _scoreStyle = TextStyle(
-    color: Colors.white,
-    fontSize: 28,
-    fontWeight: FontWeight.bold,
-  );
-  static const _labelStyle = TextStyle(color: Colors.white, fontSize: 16);
-
   @override
   Widget build(BuildContext context) {
     final score = context.watch<GameController>().score;
+    final colors = GameColors.of(context);
+    final scoreStyle = TextStyle(
+      color: colors.onBackground,
+      fontSize: 28,
+      fontWeight: FontWeight.bold,
+    );
+    final labelStyle = TextStyle(color: colors.onBackground, fontSize: 16);
+    final dot = colors.onBackground;
 
     return Padding(
       key: const ValueKey('scoreboard'),
@@ -27,28 +30,28 @@ class ScoreboardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const _PlayerDot(color: AppColors.human),
+              PlayerToken(player: Player.human, diameter: 22, outline: dot),
               const SizedBox(width: 8),
-              const Text('Você', style: _labelStyle),
+              Text('Você', style: labelStyle),
               const SizedBox(width: 16),
               Text(
                 '${score.humanWins}',
                 key: const ValueKey('score-human'),
-                style: _scoreStyle,
+                style: scoreStyle,
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Text('×', style: _scoreStyle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text('×', style: scoreStyle),
               ),
               Text(
                 '${score.cpuWins}',
                 key: const ValueKey('score-cpu'),
-                style: _scoreStyle,
+                style: scoreStyle,
               ),
               const SizedBox(width: 16),
-              const Text('CPU', style: _labelStyle),
+              Text('CPU', style: labelStyle),
               const SizedBox(width: 8),
-              const _PlayerDot(color: AppColors.cpu),
+              PlayerToken(player: Player.cpu, diameter: 22, outline: dot),
             ],
           ),
           Row(
@@ -57,12 +60,14 @@ class ScoreboardWidget extends StatelessWidget {
               Text(
                 'Empates: ${score.draws}',
                 key: const ValueKey('score-draws'),
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: colors.onBackgroundMuted, fontSize: 13),
               ),
               const SizedBox(width: 8),
               TextButton(
                 key: const ValueKey('reset-score-button'),
-                style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.onBackgroundMuted,
+                ),
                 onPressed: () => _confirmReset(context),
                 child: const Text('Zerar placar'),
               ),
@@ -99,24 +104,5 @@ class ScoreboardWidget extends StatelessWidget {
     );
 
     if (confirmed == true) await controller.resetScore();
-  }
-}
-
-class _PlayerDot extends StatelessWidget {
-  const _PlayerDot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 18,
-      height: 18,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        border: Border.all(color: Colors.white, width: 2),
-      ),
-    );
   }
 }

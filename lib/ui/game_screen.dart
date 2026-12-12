@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../controller/game_controller.dart';
 import '../core/game_state.dart';
-import 'colors.dart';
+import 'theme.dart';
 import 'widgets/board_widget.dart';
 import 'widgets/scoreboard_widget.dart';
 import 'widgets/turn_indicator.dart';
@@ -89,37 +90,46 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const ScoreboardWidget(),
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [TurnIndicator()],
-              ),
-            ),
-            const Expanded(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: BoardWidget(),
+    final colors = GameColors.of(context);
+    final isDark =
+        ThemeData.estimateBrightnessForColor(colors.background) ==
+        Brightness.dark;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Ícones da barra de status legíveis sobre o fundo de cada modo.
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              const ScoreboardWidget(),
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [TurnIndicator()],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: FilledButton.icon(
-                key: const ValueKey('new-game-button'),
-                onPressed: _controller.newGame,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Nova partida'),
+              const Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: BoardWidget(),
+                  ),
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: FilledButton.icon(
+                  key: const ValueKey('new-game-button'),
+                  onPressed: _controller.newGame,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Nova partida'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -98,9 +98,17 @@ class BoardWidget extends StatelessWidget {
                     children: [
                       for (var col = 0; col < Board.cols; col++)
                         Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
+                          child: Semantics(
+                            key: ValueKey('column-$col'),
+                            label: columnLabel(col, board.freeCellsIn(col)),
+                            button: true,
+                            enabled: !controller.isCpuThinking,
+                            excludeSemantics: true,
                             onTap: () => _onColumnTap(context, col),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _onColumnTap(context, col),
+                            ),
                           ),
                         ),
                     ],
@@ -112,6 +120,16 @@ class BoardWidget extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// Texto lido pelo leitor de tela (TalkBack/VoiceOver) para a coluna.
+  static String columnLabel(int col, int freeCells) {
+    final free = switch (freeCells) {
+      0 => 'cheia',
+      1 => '1 espaço livre',
+      _ => '$freeCells espaços livres',
+    };
+    return 'Coluna ${col + 1}, $free';
   }
 
   /// Joga na coluna; se ela estiver cheia (na vez do humano), avisa o usuário.
@@ -167,6 +185,16 @@ class _BoardPainter extends CustomPainter {
     }
 
     canvas.drawPath(frame, Paint()..color = AppColors.board);
+
+    // Contorno da moldura e dos furos: mantém o tabuleiro legível sobre o
+    // fundo claro (o amarelo sozinho tem pouco contraste com ele).
+    canvas.drawPath(
+      frame,
+      Paint()
+        ..color = AppColors.boardOutline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = cell * 0.03,
+    );
   }
 
   @override
